@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.29403.142
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35825.156 d17.13
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CppKataPractice", "CppKataPractice\CppKataPractice.vcxproj", "{5B025803-2FF5-4E8E-8E10-5D17BD2405FE}"
 EndProject
@@ -9,6 +9,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CppKataTest", "CppKataTest\
 	ProjectSection(ProjectDependencies) = postProject
 		{5B025803-2FF5-4E8E-8E10-5D17BD2405FE} = {5B025803-2FF5-4E8E-8E10-5D17BD2405FE}
 	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SymbolCheck", "SymbolCheck\SymbolCheck.vcxproj", "{A886F157-2B19-45FB-A33C-A967380F3E54}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -34,6 +36,14 @@ Global
 		{F0CBE7F3-0432-4C33-B086-AE5412C3B53D}.Release|x64.Build.0 = Release|x64
 		{F0CBE7F3-0432-4C33-B086-AE5412C3B53D}.Release|x86.ActiveCfg = Release|Win32
 		{F0CBE7F3-0432-4C33-B086-AE5412C3B53D}.Release|x86.Build.0 = Release|Win32
+		{A886F157-2B19-45FB-A33C-A967380F3E54}.Debug|x64.ActiveCfg = Debug|x64
+		{A886F157-2B19-45FB-A33C-A967380F3E54}.Debug|x64.Build.0 = Debug|x64
+		{A886F157-2B19-45FB-A33C-A967380F3E54}.Debug|x86.ActiveCfg = Debug|Win32
+		{A886F157-2B19-45FB-A33C-A967380F3E54}.Debug|x86.Build.0 = Debug|Win32
+		{A886F157-2B19-45FB-A33C-A967380F3E54}.Release|x64.ActiveCfg = Release|x64
+		{A886F157-2B19-45FB-A33C-A967380F3E54}.Release|x64.Build.0 = Release|x64
+		{A886F157-2B19-45FB-A33C-A967380F3E54}.Release|x86.ActiveCfg = Release|Win32
+		{A886F157-2B19-45FB-A33C-A967380F3E54}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
