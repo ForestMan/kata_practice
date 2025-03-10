@@ -92,7 +92,26 @@ std::wstring ReadTextFile(fs::path path, bool printOutFile = false)
 	return result;
 }
 
+void Split(wstring inText, vector<wstring>& outLines)
+{
+	wstring curLine;
+
+	curLine.clear();
+	for (int curPos=0;curPos<inText.length();curPos++)
+	{
+		curLine.push_back(inText[curPos]);
+		//curLine.append(&inText[curPos]);
+		if (inText[curPos] == '\n')
+		{
+			outLines.push_back(curLine);
+			curLine.clear();
+		}
+	}
+}
+
+
 std::map<string, string> CmdArgument;
+std::vector<wstring> LocLines;
 
 bool ParseCmdArguments(int argc, char* argv[])
 {
@@ -159,19 +178,26 @@ int main(int argc, char* argv[])
 		return 1;
 	}
 
-	wstring wilcard = ReadTextFile(wildcardFilePath, true);
-	wstring loc = ReadTextFile(locFilePath, true);
+	wstring wilcard = ReadTextFile(wildcardFilePath);
+	wstring loc = ReadTextFile(locFilePath);
+
+	LocLines.clear();
+	Split(loc, LocLines);
 
 	int failCount{ 0 };
-	for(int i=0; i<loc.length();i++)
+	for (int curLine = 0; curLine < LocLines.size(); curLine++)
 	{
-		if (wilcard.find(loc[i]) == string::npos)
+		for (int i = 0; i < LocLines[curLine].length(); i++)
 		{
-			wchar_t glyph = loc[i];
-			if (glyph != '\n' && glyph != '\r')
+			if (wilcard.find(LocLines[curLine][i]) == string::npos)
 			{
-				failCount++;
-				std::wcout << "Missing glyph - " << loc[i] << "\n";
+				wchar_t glyph = LocLines[curLine][i];
+				if (glyph != '\n' && glyph != '\r')
+				{
+					failCount++;
+					std::wcout << "Missing glyph - " << LocLines[curLine][i] << "\n";
+					std::wcout << "Loc line:" << LocLines[curLine] << "\n";
+				}
 			}
 		}
 	}
