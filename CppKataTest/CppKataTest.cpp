@@ -130,6 +130,87 @@ namespace CppKataTest
 			}
 		}
 	};
+
+	TEST_CLASS(CppKataTest_CutSticks)
+	{
+	public:
+		CppKataTest_CutSticks()
+		{
+			Logger::WriteMessage("In CppKataTest_CutSticks");
+		}
+
+		~CppKataTest_CutSticks()
+		{
+			Logger::WriteMessage("In ~CppKataTest_CutSticks");
+		}
+
+		TEST_CLASS_INITIALIZE(CppKataTest_CutSticks_ClassInitialize)
+		{
+			Logger::WriteMessage("In CppKataTest_CutSticks Class Initialize");
+		}
+
+		TEST_CLASS_CLEANUP(CppKataTest_CutSticks_ClassCleanup)
+		{
+			Logger::WriteMessage("In CppKataTest_CutSticks Class Cleanup");
+		}
+
+		TEST_METHOD_INITIALIZE(CppKataTest_CutSticks_MethodInitialize)
+		{
+			Logger::WriteMessage("In CppKataTest_CutSticks Method Initialize");
+		}
+
+		TEST_METHOD_CLEANUP(CppKataTest_CutSticks_MethodCleanup)
+		{
+			Logger::WriteMessage("In CppKataTest_CutSticks Method Cleanup");
+		}
+		
+		TEST_METHOD(KarateChop_NoStickCase)
+		{
+			std::vector<int> sticks{};
+			std::vector<int> expectedResult{};
+
+			std::vector<int> result = kata_practice::cutTheSticks(sticks);
+			Assert::AreEqual((int)expectedResult.size(), (int)result.size());
+		}
+
+		TEST_METHOD(KarateChop_OneStickCase)
+		{
+			std::vector<int> sticks{ 2 };
+			std::vector<int> expectedResult{ 1 };
+
+			std::vector<int> result = kata_practice::cutTheSticks(sticks);
+			Assert::AreEqual((int)expectedResult.size(), (int)result.size());
+			Assert::AreEqual(expectedResult[0], result[0]);
+		}
+
+
+		TEST_METHOD(KarateChop_SimpleCase123)
+		{
+			std::vector<int> sticks{ 1,2,3 };
+			std::vector<int> expectedResult{ 3, 2, 1 };
+
+			std::vector<int> result = kata_practice::cutTheSticks(sticks);
+			Assert::AreEqual((int)expectedResult.size(), (int)result.size());
+		}
+
+		TEST_METHOD(KarateChop_Case2)
+		{
+			std::vector<int> sticks{ 5, 4, 4, 2, 2, 8 };
+			std::vector<int> expectedResult{ 6, 4, 2, 1 };
+
+			std::vector<int> result = kata_practice::cutTheSticks(sticks);
+			Assert::AreEqual((int)expectedResult.size(), (int)result.size());
+		}
+
+		TEST_METHOD(KarateChop_Case3)
+		{
+			std::vector<int> sticks{ 1, 2, 3, 4, 3, 3, 2, 1 };
+			std::vector<int> expectedResult{ 8, 6, 4, 1 };
+
+			std::vector<int> result = kata_practice::cutTheSticks(sticks);
+			Assert::AreEqual((int)expectedResult.size(), (int)result.size());
+		}
+	};
 }
 
 

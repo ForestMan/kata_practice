@@ -88,6 +88,53 @@ namespace kata_practice
 
 		return FindElementInSubArray(numberToFind, ArrayToTraverse, 0, ArrayLength);
 	}
+
+	std::vector<int> cutTheSticks(std::vector<int> arr)
+	{
+		std::vector<int> Result;
+
+		if (arr.empty())
+			return Result;
+
+		if (arr.size() == 1)
+		{
+			Result.push_back(1);
+			return Result;
+		}
+
+		while (true)
+		{
+			//find smalest stick
+			int smallestStick = arr[0];
+			for (int i = 1; i < arr.size(); i++)
+			{
+				if (arr[i] <= 0)
+					continue;
+
+				if (smallestStick == 0)
+					smallestStick = arr[i];
+
+				smallestStick = smallestStick < arr[i] ? smallestStick : arr[i];
+			}
+
+			//cut all sticks
+			int numberCutted = 0;
+			for (int i = 0; i < arr.size(); i++)
+			{
+				if (arr[i] > 0)
+				{
+					arr[i] -= smallestStick;
+					numberCutted++;
+				}
+			}
+
+			//report amount of sticks left
+			if (numberCutted > 0)
+				Result.push_back(numberCutted);
+			else
+				return Result;
+		}
+	}
 }
 
 //int main()
