@@ -163,7 +163,7 @@ namespace CppKataTest
 		{
 			Logger::WriteMessage("In CppKataTest_CutSticks Method Cleanup");
 		}
-		
+
 		TEST_METHOD(KarateChop_NoStickCase)
 		{
 			std::vector<int> sticks{};
@@ -211,6 +211,200 @@ namespace CppKataTest
 			Assert::AreEqual((int)expectedResult.size(), (int)result.size());
 		}
 	};
+
+	TEST_CLASS(CppKataTest_BalancedBrackets)
+	{
+	public:
+		CppKataTest_BalancedBrackets()
+		{
+			Logger::WriteMessage("In CppKataTest_BalancedBrackets");
+		}
+
+		~CppKataTest_BalancedBrackets()
+		{
+			Logger::WriteMessage("In ~CppKataTest_BalancedBrackets");
+		}
+
+		TEST_CLASS_INITIALIZE(CppKataTest_BalancedBrackets_ClassInitialize)
+		{
+			Logger::WriteMessage("In CppKataTest_BalancedBrackets Class Initialize");
+		}
+
+		TEST_CLASS_CLEANUP(CppKataTest_BalancedBrackets_ClassCleanup)
+		{
+			Logger::WriteMessage("In CppKataTest_BalancedBrackets Class Cleanup");
+		}
+
+		TEST_METHOD_INITIALIZE(CppKataTest_BalancedBrackets_MethodInitialize)
+		{
+			Logger::WriteMessage("In CppKataTest_BalancedBrackets Method Initialize");
+		}
+
+		TEST_METHOD_CLEANUP(CppKataTest_BalancedBrackets_MethodCleanup)
+		{
+			Logger::WriteMessage("In CppKataTest_BalancedBrackets Method Cleanup");
+		}
+		
+		TEST_METHOD(CppKataTest_BalancedBrackets_NoBracketsCase)
+		{
+			std::string inputStr = "";
+			std::string expectedResult = "YES";
+
+			std::string result = kata_practice::isBalanced(inputStr);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_BalancedBrackets_OnePairCase)
+		{
+			std::string inputStr = "{}";
+			std::string expectedResult = "YES";
+
+			std::string result = kata_practice::isBalanced(inputStr);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_BalancedBrackets_SimpleCase123)
+		{
+			std::string inputStr = "{ [()] }";
+			std::string expectedResult="YES";
+
+			std::string result = kata_practice::isBalanced(inputStr);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_BalancedBrackets_Case2)
+		{
+			std::string inputStr = "{[(])}";
+			std::string expectedResult = "NO";
+
+			std::string result = kata_practice::isBalanced(inputStr);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_BalancedBrackets_Case3)
+		{
+			std::string inputStr = "{{[[(())]]}}";
+			std::string expectedResult = "YES";
+
+			std::string result = kata_practice::isBalanced(inputStr);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_BalancedBrackets_Case4)
+		{
+			std::string inputStr = "}][}}(}][))]";
+			std::string expectedResult = "NO";
+
+			std::string result = kata_practice::isBalanced(inputStr);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_BalancedBrackets_Case5)
+		{
+			std::string inputStr = "[](){()}";
+			std::string expectedResult = "YES";
+
+			std::string result = kata_practice::isBalanced(inputStr);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_BalancedBrackets_Case6)
+		{
+			std::string inputStr = "({}([][]))[]()";
+			std::string expectedResult = "YES";
+
+			std::string result = kata_practice::isBalanced(inputStr);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_BalancedBrackets_Case7)
+		{
+			std::string inputStr = "{)[](}]}]}))}(())(";
+			std::string expectedResult = "NO";
+
+			std::string result = kata_practice::isBalanced(inputStr);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_BalancedBrackets_Case8)
+		{
+			std::string inputStr = "([[)";
+			std::string expectedResult = "NO";
+
+			std::string result = kata_practice::isBalanced(inputStr);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		//failed tests 
+		//}][}}(}][))]
+		//	[](){()}
+		//	()
+		//		({}([][]))[]()
+		//	{)[](}]}]}))}(())(
+		//		([[)
+		//expected result 
+		//NO
+		//YES
+		//YES
+		//YES
+		//NO
+		//NO
+
+	};
+
+	TEST_CLASS(CppKataTest_JumpOnTheClouds)
+	{
+	public:
+		CppKataTest_JumpOnTheClouds()
+		{
+			Logger::WriteMessage("In CppKataTest_JumpOnTheClouds");
+		}
+
+		~CppKataTest_JumpOnTheClouds()
+		{
+			Logger::WriteMessage("In ~CppKataTest_JumpOnTheClouds");
+		}
+
+		TEST_CLASS_INITIALIZE(CppKataTest_JumpOnTheClouds_ClassInitialize)
+		{
+			Logger::WriteMessage("In CppKataTest_JumpOnTheClouds Class Initialize");
+		}
+
+		TEST_CLASS_CLEANUP(CppKataTest_JumpOnTheClouds_ClassCleanup)
+		{
+			Logger::WriteMessage("In CppKataTest_JumpOnTheClouds Class Cleanup");
+		}
+
+		TEST_METHOD_INITIALIZE(CppKataTest_JumpOnTheClouds_MethodInitialize)
+		{
+			Logger::WriteMessage("In CppKataTest_JumpOnTheClouds Method Initialize");
+		}
+
+		TEST_METHOD_CLEANUP(CppKataTest_JumpOnTheClouds_MethodCleanup)
+		{
+			Logger::WriteMessage("In CppKataTest_JumpOnTheClouds Method Cleanup");
+		}
+
+		TEST_METHOD(CppKataTest_JumpOnTheClouds_Sample0)
+		{
+			std::vector<int> clouds = { 0, 0, 1, 0, 0, 1, 0 };
+			int expectedResult = 4;
+
+			int result = kata_practice::jumpingOnClouds(clouds);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_JumpOnTheClouds_Sample1)
+		{
+			std::vector<int> clouds = { 0, 0, 0, 0, 1, 0 };
+			int expectedResult = 3;
+
+			int result = kata_practice::jumpingOnClouds(clouds);
+			Assert::AreEqual(expectedResult, result);
+		}
+	};
+
+
 }
 
 

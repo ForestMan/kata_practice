@@ -2,6 +2,7 @@
 // About Kata: http://codekata.com/kata/kata01-supermarket-pricing/
 
 #include <iostream>
+#include <stack>
 
 #include "CppKataPractice.h"
 
@@ -32,6 +33,8 @@ namespace kata_practice
 		{
 			return middleIndex;
 		}
+
+		return -1;
 	}
 
 	//always return -1 if can't find the number
@@ -46,7 +49,7 @@ namespace kata_practice
 			return (ArrayToTraverse[0] == numberToFind) ? 0 : -1;
 		}
 
-		return FindElementInSubArray(numberToFind, ArrayToTraverse, 0, ArrayToTraverse.size());
+		return FindElementInSubArray(numberToFind, ArrayToTraverse, 0, (int)ArrayToTraverse.size());
 	}
 
 	int FindElementInSubArray(int elementToFind, int* arrayToSearch, int startIndex, int endIndex)
@@ -74,6 +77,8 @@ namespace kata_practice
 		{
 			return middleIndex;
 		}
+
+		return -1;
 	}
 	
 	int ChopAndFindNumber(int numberToFind, int* ArrayToTraverse, int ArrayLength)
@@ -134,6 +139,87 @@ namespace kata_practice
 			else
 				return Result;
 		}
+	}
+
+	std::string isBalanced(std::string s) 
+	{	
+		if (s.empty())
+			return "YES";
+
+		if (s.size() == 1)
+			return "NO";
+
+		std::stack<char> bracketsStack;
+
+		for (int i = 0; i < s.size(); i++)
+		{
+			if (s[i] == '{' || s[i] == '[' || s[i] == '(')
+			{
+				bracketsStack.push(s[i]);
+			}
+			else if (s[i] == '}' || s[i] == ']' || s[i] == ')')
+			{
+				if (bracketsStack.empty())
+					return "NO";
+
+				char openBracket = bracketsStack.top();
+				bracketsStack.pop();
+				if (openBracket == '{')
+				{
+					if (s[i] != '}')
+						return "NO";
+				}
+				else if (openBracket == '[')
+				{
+					if (s[i] != ']')
+						return "NO";
+				}else if (openBracket == '(')
+				{
+					if (s[i] != ')')
+						return "NO";
+				}
+				else
+				{
+					return "NO";
+				}
+			}
+		}
+
+		if (bracketsStack.empty())
+		{
+			return "YES";
+		}
+		else
+		{
+			return "NO";
+		}
+
+		return "UNKNOWN";
+	}
+
+	int jumpingOnClouds(std::vector<int> c) 
+	{
+		const int CumulusCloud = 0;
+		const int ThunderheadCloud = 1;
+
+		int stepsCount = 0;
+		int currentPosition = 0;
+		int nextPosition = 0;
+
+		//try to find next position
+		while (currentPosition < c.size()-1)
+		{
+			nextPosition = currentPosition + 2;
+			if (c[nextPosition] == ThunderheadCloud)
+			{
+				nextPosition = currentPosition + 1;
+			}
+
+			currentPosition = nextPosition;
+			stepsCount++;
+		}
+
+		return stepsCount;
 	}
 }
 
