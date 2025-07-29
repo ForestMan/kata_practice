@@ -94,7 +94,7 @@ namespace kata_practice
 		return FindElementInSubArray(numberToFind, ArrayToTraverse, 0, ArrayLength);
 	}
 
-	std::vector<int> cutTheSticks(std::vector<int> arr)
+	std::vector<int> CutTheSticks(std::vector<int> arr)
 	{
 		std::vector<int> Result;
 
@@ -141,7 +141,7 @@ namespace kata_practice
 		}
 	}
 
-	std::string isBalanced(std::string s) 
+	std::string IsBalanced(std::string s) 
 	{	
 		if (s.empty())
 			return "YES";

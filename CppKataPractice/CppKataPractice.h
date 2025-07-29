@@ -8,9 +8,9 @@ namespace kata_practice
 
 	int ChopAndFindNumber(int numberToFind, int* ArrayToTraverse, int ArrayLength);
 
-	std::vector<int> cutTheSticks(std::vector<int> arr);
+	std::vector<int> CutTheSticks(std::vector<int> arr);
 	
-	std::string isBalanced(std::string s);
+	std::string IsBalanced(std::string s);
 
 	int jumpingOnClouds(std::vector<int> c);
 }

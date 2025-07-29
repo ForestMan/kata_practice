@@ -13,7 +13,7 @@ Usefull when need to double check that all Chinese or Japanese hieroglyph are al
 
 Example
 ```
-SymbolCheck.exe -wildcard Z:\Pender_Main\delta\raw\pender\ui\warfare_fonts\CHIWildcard.txt -loc Z:\Pender_Main\delta\ue3\WarGame\Localization\CHI\warfaregame.chi
+SymbolCheck.exe -wildcard CHIWildcard.txt -loc CHILoc.txt
 ```
 
 ### Output
