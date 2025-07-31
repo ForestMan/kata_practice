@@ -13,6 +13,8 @@
 #  include <io.h>
 #  include <fcntl.h>
 
+#include "CmdLineParams.h"
+
 #define ENCODING_ASCII      0
 #define ENCODING_UTF8       1
 #define ENCODING_UTF16LE    2
@@ -109,70 +111,35 @@ void Split(wstring inText, vector<wstring>& outLines)
 	}
 }
 
+//-----------------------------------------------------------------------------------------------------------
 
-std::map<string, string> CmdArgument;
-std::vector<wstring> LocLines;
+CmdLineUtil::Parameter kHelp(L"Help", L"-h", 0, "%ls", "Displays this help.");
 
-bool ParseCmdArguments(int argc, char* argv[])
+static int Help(const CmdLineUtil::Arguments& cmdLine)
 {
-	int result{0};
-	for (int argCount = 1; argCount < argc; argCount++)
-	{
-		string argument(argv[argCount]);
-		if (argument == "-wildcard")
-		{
-			CmdArgument.insert(std::pair<string, string>(argument, argv[argCount + 1]));
-
-			result++;
-			argCount++;
-		}
-		else if (argument == "-textfile")
-		{
-			CmdArgument.insert(std::pair<string, string>(argument, argv[argCount + 1]));
-
-			result++;
-			argCount++;
-		}
-		else if (argument == "-output")
-		{
-			CmdArgument.insert(std::pair<string, string>(argument, argv[argCount + 1]));
-
-			result++;
-			argCount++;
-		}
-		else
-		{
-			std::cout << "Not expected argument: " << argv[argCount] << "\n";
-		}
-	}
-
-	return result >= 2;
+	cmdLine.PrintHelp();
+	return 0;
 }
 
-int main(int argc, char* argv[])
+//-----------------------------------------------------------------------------------------------------------
+
+CmdLineUtil::Parameter kCheckSymbols(L"CheckSymbols", L"CS", 2, "%ls <wildcard> <locfile>", "Check that all symbols from locfile are present in wildcard file.");
+
+static int CheckSymbols(const CmdLineUtil::Arguments& cmdLine)
 {
-	/*std::locale::global(std::locale(""));
-	std::wcout.imbue(std::locale());*/
+	std::vector<wstring> LocLines;
 
-	constexpr char cp_utf16le[] = ".1200";
-	setlocale(LC_ALL, cp_utf16le);
-	_setmode(_fileno(stdout), _O_WTEXT);
-
-	if (!ParseCmdArguments(argc, argv))
-	{
-		std::cerr << "Parameters ." << std::endl;
-		return 1;
-	}
-
-	fs::path wildcardFilePath = CmdArgument["-wildcard"];
-	if (!fs::exists(wildcardFilePath)) 
+	size_t paramCount = cmdLine.GetArgumentCount(kCheckSymbols);
+	
+	fs::path wildcardFilePath = cmdLine.GetArgument(kCheckSymbols, 0);
+	if (!fs::exists(wildcardFilePath))
 	{
 		std::cerr << "Wildcard file does not exist." << std::endl;
 		return 1;
 	}
 
-	fs::path locFilePath = CmdArgument["-textfile"];
-	if (!fs::exists(locFilePath)) 
+	fs::path locFilePath = cmdLine.GetArgument(kCheckSymbols, 1);
+	if (!fs::exists(locFilePath))
 	{
 		std::cerr << "Text file does not exist." << std::endl;
 		return 1;
@@ -211,4 +178,35 @@ int main(int argc, char* argv[])
 		std::wcout << "Number of found issues:" << failCount << " \n";
 	}
 
+	return 0;
+}
+
+//-----------------------------------------------------------------------------------------------------------
+
+int wmain(int argc, const wchar_t** argv)
+{
+	/*std::locale::global(std::locale(""));
+	std::wcout.imbue(std::locale());*/
+
+	/*constexpr char cp_utf16le[] = ".1200";
+	setlocale(LC_ALL, cp_utf16le);
+	_setmode(_fileno(stdout), _O_WTEXT);*/
+
+	CmdLineUtil::Arguments cmdLine({ kHelp, kCheckSymbols });
+	if (!cmdLine.ParseCommandLine(argc, argv))
+	{
+		return 1;
+	}
+	if (cmdLine.HasArgument(kHelp))
+	{
+		return Help(cmdLine);
+	}
+
+	if (cmdLine.HasArgument(kCheckSymbols))
+	{
+		return CheckSymbols(cmdLine);
+	}
+	
+	cmdLine.PrintHelp();
+	return 0;
 }
