@@ -221,6 +221,59 @@ namespace kata_practice
 
 		return stepsCount;
 	}
+
+	int minimumDistances(std::vector<int> a)
+	{
+		if (a.size() == 0 || a.size() == 1)
+			return -1;
+
+		auto minimumDistance = INT_MAX;
+		for (int i = 0; i < a.size(); i++)
+		{
+			auto startValue = a[i];
+			for (int j = i+1; j < a.size(); j++)
+			{
+				if (startValue == a[j])
+				{
+					auto distance = j - i;
+					minimumDistance = distance < minimumDistance ? distance : minimumDistance;
+
+					break;
+				}
+			}
+		}
+
+		return minimumDistance == INT_MAX? -1 : minimumDistance;
+	}
+
+	long repeatedString(std::string s, long n)
+	{
+		if (s.size() == 0 || n == 0)
+			return 0;
+
+		char ASymbol = 'a';
+		long numAs = 0;
+		for(int i=0;i<s.size();i++)
+		{
+			if (s[i] == ASymbol)
+				numAs++;
+		}
+
+		if (numAs == 0)
+			return 0;
+
+		long numSubstrings = n / s.size();
+		long leftOvers = n % s.size();
+
+		numAs = numAs * numSubstrings;
+		for (int i = 0; i < leftOvers; i++)
+		{
+			if (s[i] == ASymbol)
+				numAs++;
+		}
+
+		return numAs;
+	}
 }
 
 //int main()

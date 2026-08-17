@@ -317,6 +317,110 @@ namespace CppKataTest
 		}
 	};
 
+	TEST_CLASS(CppKataTest_MinimumDistance)
+	{
+	public:
+
+		TEST_METHOD(CppKataTest_MinimumDistance_EmptyArray)
+		{
+			std::vector<int> clouds = {};
+			int expectedResult = -1;
+
+			int result = kata_practice::minimumDistances(clouds);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_MinimumDistance_OneMemberArray)
+		{
+			std::vector<int> clouds = { 1 };
+			int expectedResult = -1;
+
+			int result = kata_practice::minimumDistances(clouds);
+			Assert::AreEqual(expectedResult, result);
+		}
+		
+		TEST_METHOD(CppKataTest_MinimumDistance_TwoDifferentMemberArray)
+		{
+			std::vector<int> clouds = { 1, 2 };
+			int expectedResult = -1;
+
+			int result = kata_practice::minimumDistances(clouds);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_MinimumDistance_TwoSameMemberArray)
+		{
+			std::vector<int> clouds = { 1, 1 };
+			int expectedResult = 1;
+
+			int result = kata_practice::minimumDistances(clouds);
+			Assert::AreEqual(expectedResult, result);
+		}
+
+		TEST_METHOD(CppKataTest_MinimumDistance_Sample1)
+		{
+			std::vector<int> clouds = { 1,0,5,23,5,3,1 };
+			int expectedResult = 2;
+
+			int result = kata_practice::minimumDistances(clouds);
+			Assert::AreEqual(expectedResult, result);
+		}
+	};
+
+	TEST_CLASS(CppKataTest_RepeatedStrings)
+	{
+	public:
+
+		TEST_METHOD(CppKataTest_RepeatedStrings_EmptyString)
+		{
+			std::string str{ "" };
+			long repeatNumber = 10;
+			long expectedResult = 0;
+
+			int result = kata_practice::repeatedString(str, repeatNumber);
+			Assert::IsTrue(expectedResult == result);
+		}
+
+		TEST_METHOD(CppKataTest_RepeatedStrings_NoRepeats)
+		{
+			std::string str{ "aaa" };
+			long repeatNumber = 0;
+			long expectedResult = 0;
+
+			int result = kata_practice::repeatedString(str, repeatNumber);
+			Assert::IsTrue(expectedResult == result);
+		}
+
+		TEST_METHOD(CppKataTest_RepeatedStrings_NoASymbol)
+		{
+			std::string str{ "cd" };
+			long repeatNumber = 10;
+			long expectedResult = 0;
+
+			int result = kata_practice::repeatedString(str, repeatNumber);
+			Assert::IsTrue(expectedResult == result);
+		}
+
+		TEST_METHOD(CppKataTest_RepeatedStrings_SimpleString)
+		{
+			std::string str{ "aba" };
+			long repeatNumber = 10;
+			long expectedResult = 7;
+
+			int result = kata_practice::repeatedString(str, repeatNumber);
+			Assert::IsTrue(expectedResult == result);
+		}
+		
+		TEST_METHOD(CppKataTest_RepeatedStrings_LongString)
+		{
+			std::string str{ "a" };
+			long repeatNumber = 1000000000000;
+			long expectedResult = 1000000000000;
+
+			int result = kata_practice::repeatedString(str, repeatNumber);
+			Assert::IsTrue(expectedResult == result);
+		}
+	};
 
 }
 

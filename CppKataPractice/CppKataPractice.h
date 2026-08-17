@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <string>
 
 namespace kata_practice
 {
@@ -13,4 +14,8 @@ namespace kata_practice
 	std::string IsBalanced(std::string s);
 
 	int jumpingOnClouds(std::vector<int> c);
+
+	int minimumDistances(std::vector<int> a);
+
+	long repeatedString(std::string s, long n);
 }
