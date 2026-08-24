@@ -17,7 +17,7 @@ namespace kata_practice
 
 	int minimumDistances(std::vector<int> a);
 
-	long repeatedString(std::string s, long n);
+	long long repeatedString(std::string s, long long n);
 
 	int equalStacks(std::vector<int> h1, std::vector<int> h2, std::vector<int> h3);
 }

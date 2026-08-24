@@ -247,13 +247,13 @@ namespace kata_practice
 		return minimumDistance == INT_MAX? -1 : minimumDistance;
 	}
 
-	long repeatedString(std::string s, long n)
+	long long repeatedString(std::string s, long long n)
 	{
 		if (s.size() == 0 || n == 0)
 			return 0;
 
 		char ASymbol = 'a';
-		long numAs = 0;
+		long long numAs = 0;
 		for(int i=0;i<s.size();i++)
 		{
 			if (s[i] == ASymbol)
@@ -263,8 +263,8 @@ namespace kata_practice
 		if (numAs == 0)
 			return 0;
 
-		long numSubstrings = n / s.size();
-		long leftOvers = n % s.size();
+		long long numSubstrings = n / s.size();
+		long long leftOvers = n % s.size();
 
 		numAs = numAs * numSubstrings;
 		for (int i = 0; i < leftOvers; i++)
