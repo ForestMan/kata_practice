@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <stack>
+#include <algorithm>
 
 #include "CppKataPractice.h"
 
@@ -273,6 +274,57 @@ namespace kata_practice
 		}
 
 		return numAs;
+	}
+
+	int equalStacks(std::vector<int> h1, std::vector<int> h2, std::vector<int> h3)
+	{
+		if (h1.empty() || h2.empty() || h3.empty())
+			return 0;
+
+		auto calculateHeights = [](const std::vector<int>& inArray, std::vector<int>& outArray) {
+			int height = 0;
+			for (int i = inArray.size() - 1; i >= 0; i--)
+			{
+				height += inArray[i];
+				outArray.push_back(height);
+			}
+		};
+
+		std::vector<int> s1_heights = {};
+		calculateHeights(h1, s1_heights);
+
+		std::vector<int> s2_heights = {};
+		calculateHeights(h2, s2_heights);
+
+		std::vector<int> s3_heights = {};
+		calculateHeights(h3, s3_heights);
+
+		int height = 0;
+		for (int i=0;i<s1_heights.size();i++)
+		{
+			//search in s2,
+			int s2_height = 0;
+			if (std::find(s2_heights.begin(), s2_heights.end(), s1_heights[i]) != s2_heights.end())
+			{
+				s2_height = s1_heights[i];
+			}
+			//search in s3 
+			int s3_height = 0;
+			if (std::find(s3_heights.begin(), s3_heights.end(), s1_heights[i]) != s3_heights.end())
+			{
+				s3_height = s1_heights[i];
+			}
+
+			if (s2_height == s3_height)
+			{
+				if (s2_height > height)
+				{
+					height = s2_height;
+				}
+			}
+		}
+
+		return height;
 	}
 }
 
