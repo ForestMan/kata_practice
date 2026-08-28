@@ -74,14 +74,14 @@ namespace kata_practice
 		{
 			return FindElementInSubArray(elementToFind, arrayToSearch, middleIndex, endIndex);
 		}
-		else if(arrayToSearch[middleIndex] == elementToFind)
+		else if (arrayToSearch[middleIndex] == elementToFind)
 		{
 			return middleIndex;
 		}
 
 		return -1;
 	}
-	
+
 	int ChopAndFindNumber(int numberToFind, int* ArrayToTraverse, int ArrayLength)
 	{
 		if (ArrayLength == 0 || ArrayToTraverse == nullptr)
@@ -142,8 +142,8 @@ namespace kata_practice
 		}
 	}
 
-	std::string IsBalanced(std::string s) 
-	{	
+	std::string IsBalanced(std::string s)
+	{
 		if (s.empty())
 			return "YES";
 
@@ -174,7 +174,8 @@ namespace kata_practice
 				{
 					if (s[i] != ']')
 						return "NO";
-				}else if (openBracket == '(')
+				}
+				else if (openBracket == '(')
 				{
 					if (s[i] != ')')
 						return "NO";
@@ -198,7 +199,7 @@ namespace kata_practice
 		return "UNKNOWN";
 	}
 
-	int jumpingOnClouds(std::vector<int> c) 
+	int jumpingOnClouds(std::vector<int> c)
 	{
 		const int CumulusCloud = 0;
 		const int ThunderheadCloud = 1;
@@ -208,7 +209,7 @@ namespace kata_practice
 		int nextPosition = 0;
 
 		//try to find next position
-		while (currentPosition < c.size()-1)
+		while (currentPosition < c.size() - 1)
 		{
 			nextPosition = currentPosition + 2;
 			if (c[nextPosition] == ThunderheadCloud)
@@ -232,7 +233,7 @@ namespace kata_practice
 		for (int i = 0; i < a.size(); i++)
 		{
 			auto startValue = a[i];
-			for (int j = i+1; j < a.size(); j++)
+			for (int j = i + 1; j < a.size(); j++)
 			{
 				if (startValue == a[j])
 				{
@@ -244,7 +245,7 @@ namespace kata_practice
 			}
 		}
 
-		return minimumDistance == INT_MAX? -1 : minimumDistance;
+		return minimumDistance == INT_MAX ? -1 : minimumDistance;
 	}
 
 	long long repeatedString(std::string s, long long n)
@@ -254,7 +255,7 @@ namespace kata_practice
 
 		char ASymbol = 'a';
 		long long numAs = 0;
-		for(int i=0;i<s.size();i++)
+		for (int i = 0; i < s.size(); i++)
 		{
 			if (s[i] == ASymbol)
 				numAs++;
@@ -288,7 +289,7 @@ namespace kata_practice
 				height += inArray[i];
 				outArray.push_back(height);
 			}
-		};
+			};
 
 		std::vector<int> s1_heights = {};
 		calculateHeights(h1, s1_heights);
@@ -300,7 +301,7 @@ namespace kata_practice
 		calculateHeights(h3, s3_heights);
 
 		int height = 0;
-		for (int i=0;i<s1_heights.size();i++)
+		for (int i = 0; i < s1_heights.size(); i++)
 		{
 			//search in s2,
 			int s2_height = 0;
@@ -325,6 +326,20 @@ namespace kata_practice
 		}
 
 		return height;
+	}
+
+	long long taumBday(int b, int w, int bc, int wc, int z)
+	{
+		if (b == 0 && w == 0)
+			return 0;
+
+		bool IsConvertToWhiteCheaper = wc > bc + z;
+		bool IsConvertToBlackCheaper = bc > wc + z;
+
+		long long BetterWC = IsConvertToWhiteCheaper ? bc + z : wc;
+		long long BetterBC = IsConvertToBlackCheaper ? wc + z : bc;
+
+		return b * BetterBC + w * BetterWC;
 	}
 }
 

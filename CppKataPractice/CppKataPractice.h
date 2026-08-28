@@ -20,4 +20,6 @@ namespace kata_practice
 	long long repeatedString(std::string s, long long n);
 
 	int equalStacks(std::vector<int> h1, std::vector<int> h2, std::vector<int> h3);
+
+	long long taumBday(int b, int w, int bc, int wc, int z);
 }
