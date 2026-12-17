@@ -1,0 +1,68 @@
+<div class="ranges-article" style="line-height: 1.65; overflow-wrap: break-word;">
+  <p>C++20 introduced constrained range-based algorithms, such as <code>std::ranges::find</code>. These algorithms incorporate additional compile-time mechanisms for protecting against dangling iterators.</p>
+
+  <h2>Example</h2>
+  <pre style="overflow-x: auto; padding: 1em; border: 1px solid; border-radius: 0.375em; line-height: 1.5; white-space: pre;"><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;ranges&gt;
+#include &lt;vector&gt;
+#include &lt;span&gt;
+#include &lt;utility&gt;
+
+template&lt;std::ranges::range R&gt;
+auto Find(R&amp;&amp; range, int value)
+{
+    return std::ranges::find(range, value);
+}
+
+int main()
+{
+    std::vector&lt;int&gt; values{10, 20, 30, 40};
+
+    // Case A
+    auto a = std::ranges::find(values, 20);
+
+    // Case B
+    auto b = std::ranges::find(
+        std::vector&lt;int&gt;{10, 20, 30, 40}, 20);
+
+    // Case C
+    auto c = std::ranges::find(
+        std::span&lt;int&gt;{values}, 20);
+
+    // Case D
+    auto d = std::ranges::find(
+        values | std::views::filter(
+            [](int v) { return v &gt;= 20; }), 20);
+
+    // Case E
+    auto e = Find(
+        std::vector&lt;int&gt;{10, 20, 30, 40}, 20);
+}</code></pre>
+
+  <h2>Question</h2>
+  <p>How does <code>std::ranges::find</code> protect against dangling iterators in these five cases, and can wrapping a range-based algorithm in a generic function accidentally defeat that protection?</p>
+
+  <p>In your reasoning, address the following aspects.</p>
+  <ol>
+    <li><strong>Return types.</strong> What types are deduced for <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code> and <code>e</code>?</li>
+    <li><strong>Iterator validity.</strong> Which of these variables can be safely dereferenced in a subsequent statement?</li>
+    <li><strong>Borrowed ranges.</strong> Why might a temporary <code>std::span</code> and a temporary <code>std::ranges::filter_view</code> behave differently, even though neither owns the underlying elements in this example?</li>
+    <li><strong>Perfect forwarding.</strong> How would changing the implementation of <code>Find()</code> to the following affect Case E?
+      <pre style="overflow-x: auto; padding: 1em; border: 1px solid; border-radius: 0.375em; line-height: 1.5; white-space: pre;"><code class="language-cpp">return std::ranges::find(
+    std::forward&lt;R&gt;(range), value);</code></pre>
+    </li>
+    <li><strong>Practical application.</strong> When designing a generic algorithm library, does constraining a function with <code>std::ranges::borrowed_range</code> provide sufficient protection against all iterator lifetime issues?</li>
+  </ol>
+
+  <h2>Optional hint</h2>
+  <p>Distinguish between the lifetime of the underlying data, the lifetime of the range object, and the value category of a named rvalue reference parameter.</p>
+
+  <h2>References</h2>
+  <ul>
+    <li><a href="https://en.cppreference.com/cpp/ranges/borrowed_range">cppreference &mdash; <code>std::ranges::borrowed_range</code></a></li>
+    <li><a href="https://en.cppreference.com/cpp/ranges/dangling">cppreference &mdash; <code>std::ranges::dangling</code></a></li>
+    <li><a href="https://en.cppreference.com/cpp/ranges/filter_view">cppreference &mdash; <code>std::ranges::filter_view</code></a></li>
+  </ul>
+
+  <p>All discussed facilities are part of the published C++20 standard.</p>
+</div>

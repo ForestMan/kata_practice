@@ -1,0 +1,189 @@
+<p>The initial version of the code from the question post doesn't compile in either C++17 or C++20.<br>
+Before diving into the questions, let's fix it.</p>
+
+<p>I am starting with C++20 since the code is close to that standard.<br>
+The reported error is <code>'__visit_rettypes_match': std::visit requires the visitor to have the same return type for all alternatives of a variant</code>.<br>
+The <code>visitor</code> lambda currently returns different types depending on the data saved in <code>Property</code>.</p>
+
+<p>According to the documentation, if calls to the <code>visitor</code> lambda return different types or value categories for different alternatives, the program is ill-formed.<br>
+The return type of the <code>visitor</code> lambda is not defined explicitly, forcing the compiler to deduce it from the code. A generic lambda has a templated <code>operator()</code>. Each instantiation of that operator has its own independently deduced return type. After validation, the compiler concludes that <code>visitor</code>'s return type differs depending on the variant alternative.</p>
+
+<p>There are a few ways to fix it.<br>
+The first is to remove the return type mismatch and ensure that the return type is the same for each instantiation of <code>operator()</code>. I will start with it, although that solution is wordier. To do that, let's modify the visitor to return a variant rather than a numeric type as before.</p>
+
+<p>Declaring <code>visitor2</code>, which returns the same type, <code>Property</code>, for every alternative, and using it for Case A solves the problem. See the code below.</p>
+
+<pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; font-family: monospace; line-height: 1.5; white-space: pre;"><code>auto visitor2 = [](auto value)
+{
+    using T = decltype(value);
+
+    if constexpr (std::is_same_v&lt;T, int&gt;)
+        return Property{value * 2};
+    else if constexpr (std::is_same_v&lt;T, float&gt;)
+        return Property{value * 0.5f};
+    else
+        return Property{value ? 1 : 0};
+};
+....
+auto a = std::visit(visitor2, property);</code></pre>
+
+<p>The solution works but raises questions since Cases B and C work without modification. Cases B and C demonstrate a change introduced in C++20. An overload of <code>std::visit</code> lets you declare the desired return type explicitly.</p>
+
+<p>Introduced in C++17, <code>std::visit</code> expects the return type of the <code>visitor</code> lambda to be the same for all alternatives. The compiler evaluates all the return types of the <code>visitor</code> lambda at compile time, which is why it reports a return type mismatch. C++20 keeps that requirement and adds an explicit-return-type overload of <code>std::visit</code>, written <code>std::visit&lt;R&gt;</code>. With <code>std::visit&lt;R&gt;</code>, the lambda's return types can differ, but they must all be implicitly convertible to the declared type <code>R</code>.</p>
+
+<p>So an even simpler fix would be to use the <code>visit</code> overload in Case A to specify the return type explicitly. Both return types in <code>visitor</code>, <code>int</code> and <code>float</code>, are implicitly convertible to <code>int</code>.</p>
+
+<pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; font-family: monospace; line-height: 1.5; white-space: pre;"><code>auto a = std::visit&lt;int&gt;(visitor, property);</code></pre>
+
+<p>The code compiles now, but does it produce the expected result? Let's focus on Case B, where <code>visit</code> is called for a <code>property</code> that contains an <code>int</code>. To check the result, let's print the values.</p>
+
+<pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; font-family: monospace; line-height: 1.5; white-space: pre;"><code>...
+std::cout &lt;&lt; std::fixed &lt;&lt; "a=" &lt;&lt; a &lt;&lt; std::endl;
+...
+std::cout &lt;&lt; std::fixed &lt;&lt; "b=" &lt;&lt; b &lt;&lt; std::endl;</code></pre>
+
+<p>Output</p>
+
+<pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; font-family: monospace; line-height: 1.5; white-space: pre;"><code>Program returned: 0
+a=84
+b=84.000000</code></pre>
+
+<p><code>visitor</code> calculated the values correctly using the <code>int</code> branch.<br>
+But what about the exact type? Adding <code>static_assert(std::is_same_v&lt;decltype(b), float&gt;);</code> to the code would confirm that the resulting variable <code>b</code> in Case B has type <code>float</code>. This shows that <code>visit&lt;float&gt;</code> converted the <code>int</code> value returned by <code>visitor</code> to <code>float</code>.<br>
+I would conclude that the overload needs to be used carefully, because a mismatch between the visitor's return type and the type requested in the <code>visit</code> overload can lead to data loss.</p>
+
+<p>With that, I think we can move on to C++17.<br>
+In C++17, the <code>visitor</code> lambda must return a value of the same type for every alternative. We can reuse <code>visitor2</code>, which returns a <code>std::variant</code>. Instead, I will show a second approach that could have been used to fix the return type deduction for the <code>visitor</code> lambda.<br>
+The solution is to declare the return type explicitly in the lambda by adding <code>-&gt; float</code>. The <code>std::visit&lt;float&gt;</code> overload would need to be removed as well.</p>
+
+<pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; font-family: monospace; line-height: 1.5; white-space: pre;"><code>
+auto visitor = [](auto value) -&gt; float
+{
+    using T = decltype(value);
+
+    if constexpr (std::is_same_v&lt;T, int&gt;)
+        return value * 2;
+    else if constexpr (std::is_same_v&lt;T, float&gt;)
+        return value * 0.5f;
+    else
+        return value ? 1 : 0;
+};
+
+...
+    Property property = 42;
+
+    // Case A
+    auto a = std::visit(visitor, property);
+    std::cout &lt;&lt; std::fixed &lt;&lt; "a=" &lt;&lt; a &lt;&lt; std::endl;
+
+    // Case B
+    auto b = std::visit(visitor, property);
+    std::cout &lt;&lt; std::fixed &lt;&lt; "b=" &lt;&lt; b &lt;&lt; std::endl;
+
+    property = 3.5f;
+
+    // Case C
+    auto c = std::visit(visitor, property);
+    std::cout &lt;&lt; std::fixed &lt;&lt; "c=" &lt;&lt; c &lt;&lt; std::endl;
+...
+</code></pre>
+
+<p>Output</p>
+
+<pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; font-family: monospace; line-height: 1.5; white-space: pre;"><code>Program returned: 0
+a=84.000000
+b=84.000000
+c=1.750000</code></pre>
+
+<p>The result is now a <code>float</code> in every case.<br>
+The same fix could be applied in C++20, but I won't go back to it.</p>
+
+<p>Now let's go back to the questions.</p>
+
+<p><strong>Q1.</strong> Which of these cases are well-formed under C++17 and C++20, and how does <code>std::visit</code> determine its return type when the visitor produces different types for different variant alternatives?</p>
+
+<p><strong>A1.</strong> Cases B and C are well-formed under C++20. Case A is ill-formed. None of the cases are well-formed under C++17. The compiler always validates the lambda's return type at compile time for all alternatives of the variant. You can imagine it like this.</p>
+
+<pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; font-family: monospace; line-height: 1.5; white-space: pre;"><code>visitor(std::get&lt;0&gt;(property)); // Returns int
+visitor(std::get&lt;1&gt;(property)); // Returns float
+visitor(std::get&lt;2&gt;(property)); // Returns int</code></pre>
+
+<p>If <code>visitor</code>'s return type is not explicitly declared, the compiler deduces it independently for each alternative. Today's example demonstrates this situation.</p>
+
+<p><strong>Q2. Compilation</strong><br>
+Does each case compile when considered independently under C++17 and C++20?</p>
+
+<p><strong>A2.</strong> None of the cases compile under C++17. Cases B and C compile under C++20.</p>
+
+<p><strong>Q3. Return type deduction</strong><br>
+Does the compiler consider only the currently active alternative or all possible alternatives?</p>
+
+<p><strong>A3.</strong> All possible alternatives are considered at compile time under C++17 and C++20. At runtime, the visitor is invoked only for the currently active alternative. C++20 gives a little wiggle room with the explicit-return-type overload <code>std::visit&lt;R&gt;</code> by allowing the lambda to return different types, provided all of them can be implicitly converted to the return type requested in the overload.</p>
+
+<p><strong>Q4. Runtime behaviour</strong><br>
+What are the types and values of <code>a</code>, <code>b</code>, and <code>c</code>, wherever applicable?</p>
+
+<p><strong>A4.</strong> Under C++20, <code>b</code> and <code>c</code> are floats. The type of <code>a</code> can't be deduced because the expression is ill-formed, as indicated by the compilation error. Under C++17, all cases are ill-formed, so the question does not apply.</p>
+
+<div style="overflow-x: auto;">
+    <table style="border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th scope="col" style="border: 1px solid; padding: 0.4em;">Case</th>
+                <th scope="col" style="border: 1px solid; padding: 0.4em;">C++17</th>
+                <th scope="col" style="border: 1px solid; padding: 0.4em;">C++20</th>
+                <th scope="col" style="border: 1px solid; padding: 0.4em;">Type</th>
+                <th scope="col" style="border: 1px solid; padding: 0.4em;">Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row" style="border: 1px solid; padding: 0.4em;">A</th>
+                <td style="border: 1px solid; padding: 0.4em;">Ill-formed</td>
+                <td style="border: 1px solid; padding: 0.4em;">Ill-formed</td>
+                <td style="border: 1px solid; padding: 0.4em;">&mdash;</td>
+                <td style="border: 1px solid; padding: 0.4em;">&mdash;</td>
+            </tr>
+            <tr>
+                <th scope="row" style="border: 1px solid; padding: 0.4em;">B</th>
+                <td style="border: 1px solid; padding: 0.4em;">Ill-formed</td>
+                <td style="border: 1px solid; padding: 0.4em;">Well-formed</td>
+                <td style="border: 1px solid; padding: 0.4em;"><code>float</code></td>
+                <td style="border: 1px solid; padding: 0.4em;"><code>84.0f</code></td>
+            </tr>
+            <tr>
+                <th scope="row" style="border: 1px solid; padding: 0.4em;">C</th>
+                <td style="border: 1px solid; padding: 0.4em;">Ill-formed</td>
+                <td style="border: 1px solid; padding: 0.4em;">Well-formed</td>
+                <td style="border: 1px solid; padding: 0.4em;"><code>float</code></td>
+                <td style="border: 1px solid; padding: 0.4em;"><code>1.75f</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<p><strong>Q5. Backward compatibility</strong><br>
+How could you modify the visitor to achieve equivalent functionality using only C++17?</p>
+
+<p><strong>A5.</strong> The article above describes two solutions. Both approaches, explicitly declaring <code>float</code> as the visitor's return type or returning a <code>std::variant</code>, fix the compilation errors. However, since a value of type <code>float</code> is expected for Cases B and C, I would say the correct option is to return a <code>float</code> rather than a <code>std::variant</code>.</p>
+
+<p><strong>Q6. Performance</strong><br>
+Could <code>std::visit</code> be a suitable alternative to virtual function dispatch when processing heterogeneous game entity properties, considering runtime performance, memory footprint, and extensibility?</p>
+
+<p><strong>A6.</strong> <code>std::variant</code> could be a faster alternative, depending on several factors.<br>
+I found a couple of good articles on the topic and have linked them here.</p>
+
+<ul>
+    <li><a href="https://towardsdev.com/cpp-data-oriented-polymorphism-variant-visit-89b1ea4fe23b">Beyond Virtual Functions: High-Performance Polymorphism with C++17 std::variant and std::visit</a></li>
+    <li><a href="https://medium.com/@sagarmadala/cpp-dynamic-polymorphism-performance-tradeoffs-959d2e8564a0">The Real-World Trade-offs of C++ Dynamic Polymorphism</a></li>
+</ul>
+
+<p><strong>TL;DR</strong></p>
+
+<ul>
+    <li><strong>Runtime performance</strong> may benefit from improved cache locality and inlining, but there is no guaranteed advantage over virtual dispatch.</li>
+    <li><strong>Memory footprint</strong> includes enough storage for the variant's largest alternative, plus a discriminator and any required padding.</li>
+    <li><strong>Extensibility</strong> differs because a variant represents a closed set of types, whereas virtual polymorphism generally supports an open set of derived types.</li>
+</ul>
+
+<p>The best response to this question would be a practical test to demonstrate these different aspects.</p>

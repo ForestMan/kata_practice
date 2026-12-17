@@ -1,0 +1,62 @@
+<div class="pmr-article" style="line-height: 1.65; overflow-wrap: break-word;">
+  <p>C++17 introduced polymorphic memory resources (PMR), allowing containers of the same type to use different memory allocation strategies selected at runtime.</p>
+
+  <p>Consider a game engine that uses separate memory resources for temporary, frame-specific allocations and persistent allocations.</p>
+
+  <pre style="overflow-x: auto; padding: 1em; border: 1px solid; border-radius: 0.375em; line-height: 1.5; white-space: pre;"><code class="language-cpp">#include &lt;memory_resource&gt;
+#include &lt;vector&gt;
+#include &lt;utility&gt;
+
+int main()
+{
+    std::pmr::monotonic_buffer_resource frameMemory;
+    std::pmr::unsynchronized_pool_resource persistentMemory;
+
+    std::pmr::vector&lt;int&gt; source(&amp;frameMemory);
+    source.assign({10, 20, 30, 40});
+
+    std::pmr::vector&lt;int&gt; destination(&amp;persistentMemory);
+
+    int* original = source.data();
+
+    // Case A: Move construction
+    std::pmr::vector&lt;int&gt; a(std::move(source));
+
+    // Case B: Move assignment
+    destination = std::move(source);
+
+    // Case C: Move construction with explicit allocator
+    std::pmr::vector&lt;int&gt; c(
+        std::move(source), &amp;persistentMemory);
+
+    // Case D: Swap
+    destination.swap(source);
+}</code></pre>
+
+  <p>Evaluate each case independently, starting with the original state of <code>source</code> and <code>destination</code>. Assume all necessary allocations succeed.</p>
+
+  <h2>Question</h2>
+  <p>How does using different memory resources affect the behaviour, correctness and performance of move construction, move assignment and swapping in these four cases?</p>
+
+  <p>In your reasoning, address the following aspects.</p>
+  <ol>
+    <li><strong>Allocator propagation.</strong> Which memory resource will the resulting container use in each case?</li>
+    <li><strong>Memory allocation.</strong> Which operations can transfer ownership of the existing memory block, and which require allocating new memory and transferring individual elements?</li>
+    <li><strong>Pointer validity.</strong> In which cases is <code>original</code> guaranteed to remain valid and point to an element of the destination container?</li>
+    <li><strong>Correctness.</strong> Are all four operations well-defined according to the C++ standard?</li>
+    <li><strong>Practical application.</strong> Suppose <code>frameMemory</code> is released at the end of every game frame. Which approach would you use to transfer data from temporary storage to a persistent container that must survive across multiple frames?</li>
+  </ol>
+
+  <h2>Optional hint</h2>
+  <p>Investigate the difference between allocator equality and allocator propagation, particularly <code>std::allocator_traits::propagate_on_container_move_assignment</code>.</p>
+
+  <h2>References</h2>
+  <ul>
+    <li><a href="https://en.cppreference.com/cpp/memory/polymorphic_allocator">cppreference &mdash; <code>std::pmr::polymorphic_allocator</code></a></li>
+    <li><a href="https://en.cppreference.com/cpp/named_req/Allocator">cppreference &mdash; Allocator requirements</a></li>
+    <li><a href="https://en.cppreference.com/cpp/container/vector/vector">cppreference &mdash; <code>std::vector</code> constructors</a></li>
+    <li><a href="https://en.cppreference.com/cpp/container/vector/operator%3D">cppreference &mdash; <code>std::vector::operator=</code></a></li>
+  </ul>
+
+  <p>All facilities used in this example are part of the published C++17 standard.</p>
+</div>

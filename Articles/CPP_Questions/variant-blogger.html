@@ -1,0 +1,62 @@
+<div class="variant-article" style="line-height: 1.7; overflow-wrap: break-word;">
+  <h2>Standard Library &mdash; std::variant, std::visit, and return type deduction</h2>
+
+  <p>C++17 introduced <code>std::variant</code>, a type-safe alternative to unions, alongside <code>std::visit</code>, which allows operations to be performed on the currently active alternative.</p>
+
+  <p>C++20 extended <code>std::visit</code> with an overload accepting an explicit return type.</p>
+
+  <p>Consider the following code:</p>
+
+  <pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; font-family: monospace; line-height: 1.5; white-space: pre;"><code>#include &lt;variant&gt;
+#include &lt;type_traits&gt;
+
+using Property = std::variant&lt;int, float, bool&gt;;
+
+auto visitor = [](auto value)
+{
+    using T = decltype(value);
+
+    if constexpr (std::is_same_v&lt;T, int&gt;)
+        return value * 2;
+    else if constexpr (std::is_same_v&lt;T, float&gt;)
+        return value * 0.5f;
+    else
+        return value ? 1 : 0;
+};
+
+int main()
+{
+    Property property = 42;
+
+    // Case A
+    auto a = std::visit(visitor, property);
+
+    // Case B
+    auto b = std::visit&lt;float&gt;(visitor, property);
+
+    property = 3.5f;
+
+    // Case C
+    auto c = std::visit&lt;float&gt;(visitor, property);
+}</code></pre>
+
+  <h3>Question</h3>
+
+  <p>Which of these cases are well-formed under C++17 and C++20, and how does <code>std::visit</code> determine its return type when the visitor produces different types for different variant alternatives?</p>
+
+  <p>In your answer, consider:</p>
+
+  <ol>
+    <li><strong>Compilation:</strong> Whether each case compiles when considered independently under C++17 and C++20.</li>
+    <li><strong>Return type deduction:</strong> Whether the compiler considers only the currently active alternative or all possible alternatives.</li>
+    <li><strong>Runtime behaviour:</strong> The types and values of <code>a</code>, <code>b</code>, and <code>c</code>, wherever applicable.</li>
+    <li><strong>Backward compatibility:</strong> How you could modify the visitor to achieve equivalent functionality using only C++17.</li>
+    <li><strong>Performance:</strong> Whether <code>std::visit</code> could be a suitable alternative to virtual function dispatch when processing heterogeneous game entity properties, considering runtime performance, memory footprint and extensibility.</li>
+  </ol>
+
+  <p><em>Optional hint:</em> Distinguish between the return type deduction of individual generic lambda specializations and the return type requirements imposed by <code>std::visit</code> itself.</p>
+
+  <p><strong>Reference:</strong> <a href="https://en.cppreference.com/w/cpp/utility/variant/visit2.html">cppreference &mdash; std::visit</a></p>
+
+  <p><strong>Standardization status:</strong> Both discussed overloads are part of published C++ standards, introduced in C++17 and C++20 respectively.</p>
+</div>

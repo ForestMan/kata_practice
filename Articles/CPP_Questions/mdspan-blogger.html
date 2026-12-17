@@ -1,0 +1,85 @@
+﻿<div class="mdspan-article" style="line-height: 1.7; overflow-wrap: break-word;">
+  <p>Let's start by compiling and running this code. For instance: <a href="https://godbolt.org/">https://godbolt.org/</a><br />
+Code compiles and output is:</p>
+  <ul>
+    <li>Case A: 3</li>
+    <li>Case B: 1</li>
+    <li>Case C: 150589</li>
+  </ul>
+
+  <p>The result of <strong>Case C</strong> is not guaranteed, as we will discuss later.</p>
+
+  <p>According to the documentation <code>std::mdspan</code> is non-owning multi-dimensional array view that maps a multi-dimensional index to an element of the underlying storage. Since <code>std::mdspan</code> is non-owning, one needs to be careful with lifetime of the data that is accessed via <code>std::mdspan</code>. <code>operator[]</code> doesn't perform bounds checking of the array, leaving all responsibility to the programmer. C++26 introduces a new member function, <code>at()</code>,  which performs bounds check but not everyone has the luxury to jump to the latest C++ version.</p>
+
+  <p><code>std::mdspan</code> is only a view representing the data so it doesn't change or rearrange data itself. Interface provides some flexibity in configuring layout for the data. Most basic would be <code>std::layout_left</code> and <code>std::layout_right</code> presenting row-major and column-major layouts.</p>
+
+  <h2>Q1: The values assigned to a and b, and why they may differ despite referencing the same underlying storage?</h2>
+
+  <p>Going back to our cases, <strong>Case A</strong>, <strong>Case B</strong> will retrieve different values due to different layouts configured for each <code>std::mdspan</code>.<br />
+Values assigned to <code>a</code> and <code>b</code> are different. 3 assigned to <code>a</code>, and 1 assigned to <code>b</code>. The reason is the different layout policies that assigned to each <code>std::mdspan</code>.</p>
+
+  <p><code>std::layout_left</code>: the leftmost index has stride 1.</p>
+
+  <p>Changing the row index by 1 moves one element forward in memory:</p>
+
+  <pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; font-family: monospace; line-height: 1.5; white-space: pre;">              column
+             0   1   2 
+           ┌────────────┐
+row    0   │ 0   2   4  │
+       1   │ 1   3   5  │
+           └────────────┘
+
+             0 → 1    adjacent in memory: move DOWN
+             0 → 2    skip 2 elements:    move RIGHT</pre>
+
+  <p>Its mapping is:</p>
+
+  <pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; line-height: 1.5; white-space: pre;"><code>columnMajor[row, column] == data[row + column * 2]</code></pre>
+
+  <p><code>std::layout_right</code>: the rightmost index has stride 1.</p>
+
+  <p>Changing the column index by 1 moves one element forward in memory:</p>
+
+  <pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; font-family: monospace; line-height: 1.5; white-space: pre;">              column
+             0   1   2
+           ┌───────────┐
+row    0   │ 0   1   2 │
+       1   │ 3   4   5 │
+           └───────────┘
+
+             0 → 1    adjacent in memory: move RIGHT
+             0 → 3    skip 3 elements:    move DOWN</pre>
+
+  <p>Its mapping is:</p>
+
+  <pre style="overflow-x: auto; padding: 1em; border: 1px solid currentColor; line-height: 1.5; white-space: pre;"><code>rowMajor[row, column] == data[row * 3 + column]</code></pre>
+
+  <p>These are the row-major and column-major mappings defined by the C++23 layout specification - <a href="https://en.cppreference.com/cpp/named_req/LayoutMappingPolicy">LayoutMappingPolicy</a></p>
+
+  <h2>Q2: Whether switching from layout_right to layout_left physically rearranges the elements?</h2>
+
+  <p>As you can see from explanation above, switching layout doesn't rearrange elements in memory. <code>std::mdspan</code> only provides another view of the existing data and allows us to access linear data as the multi-dimensional array.</p>
+
+  <h2>Q3: Whether Case C is well-defined after the vector reallocates?</h2>
+
+  <p><strong>Case C</strong> demonstrates example which is completely fine on the surface but in reality will lead to undefined behaviour. Vector <code>data</code> reserves a larger block of memory just before program attempts to read value for <code>int c</code>. Reserving a larger block will lead to memory reallocation inside vector, and obviously, no one is going to tell it to <code>std::mdspan</code>. Now pointer saved inside <code>std::mdspan</code> will point to the memory block that was freed, according to C++ standard, reading such memory block will trigger undefined behaviour.</p>
+
+  <h2>Q4: The performance implications of choosing either layout when processing a large 2D array in a performance-sensitive game engine.</h2>
+
+  <p>Last question is much broader than the previous ones. I would outline some thoughts on the subject without going into too much depth.</p>
+
+  <p>When choosing a layout policy, the algorithm's memory access pattern should be considered. Both <code>std::layout_right</code> and <code>std::layout_left</code> provide <strong>O(1)</strong> individual element access for the fixed-rank, two-dimensional example, but their practical performance can differ significantly.<br />
+<code>std::layout_right</code> is generally preferable when the rightmost index changes most frequently, while <code>std::layout_left</code> is preferable when the leftmost index changes most frequently.</p>
+
+  <p>Accessing contiguous memory improves spatial locality, cache utilisation, hardware prefetching and opportunities for SIMD vectorisation.<br />
+In a performance-sensitive game engine, the layout should be selected according to the dominant access pattern and validated through profiling on the target hardware.</p>
+
+  <h3>Additional hardware and compiler considerations</h3>
+  <ul>
+    <li>Hardware prefetching: CPUs can anticipate sequential memory accesses and load data ahead of time.</li>
+    <li>SIMD and auto-vectorisation: Contiguous memory access can make it easier for the compiler to process multiple elements with a single instruction.</li>
+    <li>Memory bandwidth: Poor access patterns can cause unnecessary memory transfers.</li>
+    <li>TLB misses: Large-stride accesses across memory pages can increase address translation overhead.</li>
+    <li>Multithreading and false sharing: Different threads modifying elements within the same cache line can introduce significant performance penalties.</li>
+  </ul>
+</div>
